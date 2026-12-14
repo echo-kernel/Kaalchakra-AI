@@ -32,12 +32,26 @@ async function loadRaigadDem():Promise<Dem>{
   }
   const bytes=new Uint8Array(binary.length);
   for(let i=0;i<binary.length;i++) bytes[i]=binary.charCodeAt(i);
-  const bitmap=await createImageBitmap(new Blob([bytes],{type:'image/png'}),{colorSpaceConversion:'none',premultiplyAlpha:'none'});
+  // Use the browser's regular Image decoder instead of createImageBitmap.
+  // This is more compatible with mobile browsers and avoids option-specific
+  // createImageBitmap failures on some Android devices.
+  const objectUrl=URL.createObjectURL(new Blob([bytes],{type:'image/png'}));
+  const image=new Image();
+  try {
+    await new Promise<void>((resolve,reject)=>{
+      image.onload=()=>resolve();
+      image.onerror=()=>reject(new Error('Browser could not decode the elevation PNG'));
+      image.src=objectUrl;
+    });
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
   const canvas=document.createElement('canvas');
-  canvas.width=bitmap.width;canvas.height=bitmap.height;
+  canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;
+  if(!canvas.width||!canvas.height) throw new Error('Elevation PNG decoded with zero dimensions');
   const context=canvas.getContext('2d',{willReadFrequently:true});
-  if(!context) throw new Error('Could not decode elevation image');
-  context.drawImage(bitmap,0,0);bitmap.close();
+  if(!context) throw new Error('Could not create elevation canvas');
+  context.drawImage(image,0,0);
   const rgba=context.getImageData(0,0,canvas.width,canvas.height).data;
   const elevations=new Float32Array(canvas.width*canvas.height);
   let min=Infinity,max=-Infinity;
@@ -159,6 +173,7 @@ export default function RaigadDEMScene({night,autoRotate}:{night:boolean;autoRot
     <mesh geometry={terrain} receiveShadow castShadow>
       <meshStandardMaterial map={imagery||undefined} vertexColors={!imagery} roughness={1} metalness={0}/>
     </mesh>
+    <RaigadLandmarks groundHeight={groundHeight}/>
     <ambientLight intensity={night?.42:.82}/>
     <directionalLight position={[-900,1600,800]} color={night?'#d8b98a':'#fff0cf'} intensity={night?.65:1.65} castShadow shadow-mapSize={[2048,2048]}/>
     <hemisphereLight args={[night?'#9b8060':'#dce7e9',night?'#17130f':'#30251b',night?.22:.48]}/>
