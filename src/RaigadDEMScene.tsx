@@ -7,6 +7,7 @@ import RaigadLandmarks from './RaigadLandmarks';
 type Dem = {
   size:number; mpp:number; elevations:Float32Array; min:number; max:number;
   summitX:number; summitY:number; x0:number; y0:number;
+  verticalScale:number;
 };
 
 async function loadRaigadDem():Promise<Dem>{
@@ -60,7 +61,7 @@ async function loadRaigadDem():Promise<Dem>{
     elevations[i]=h;min=Math.min(min,h);max=Math.max(max,h);
   }
   // Exact global Web-Mercator pixel origin from the source DEM metadata.
-  return {size:canvas.width,mpp:9.074858,elevations,min,max,summitX:258,summitY:152,x0:2952566,y0:1880806};
+  return {size:canvas.width,mpp:9.074858,elevations,min,max,summitX:258,summitY:152,x0:2952566,y0:1880806,verticalScale:0.16};
 }
 
 /**
@@ -105,24 +106,24 @@ async function loadSatelliteTexture(dem:Dem):Promise<THREE.CanvasTexture>{
 }
 
 function buildTerrain(dem:Dem){
-  const {size,mpp,elevations,min,summitX,summitY}=dem;
+  const {size,mpp,elevations,min,summitX,summitY,verticalScale}=dem;
   const positions=new Float32Array(size*size*3);
   const colors=new Float32Array(size*size*3);
   const uvs=new Float32Array(size*size*2);
   const indices=new Uint32Array((size-1)*(size-1)*6);
   const at=(x:number,y:number)=>elevations[Math.max(0,Math.min(size-1,y))*size+Math.max(0,Math.min(size-1,x))];
   for(let z=0;z<size;z++)for(let x=0;x<size;x++){
-    const i=z*size+x,h=at(x,z)-min;
+    const i=z*size+x,h=(at(x,z)-min)*verticalScale;
     positions.set([(x-summitX)*mpp,h,(z-summitY)*mpp],i*3);
     uvs.set([x/(size-1),1-z/(size-1)],i*2);
     const dx=(at(x+1,z)-at(x-1,z))/(2*mpp),dz=(at(x,z+1)-at(x,z-1))/(2*mpp);
     const slope=Math.min(1,Math.hypot(dx,dz));
     const variation=(Math.sin(x*.37+z*.19)+Math.cos(z*.23-x*.31))*.018;
-    const low=new THREE.Color('#66583d'),mid=new THREE.Color('#806b4d'),high=new THREE.Color('#756b5b'),basalt=new THREE.Color('#39352f');
-    const heightMix=THREE.MathUtils.clamp(h/850,0,1);
+    const low=new THREE.Color('#766b56'),mid=new THREE.Color('#88795f'),high=new THREE.Color('#8a806d'),basalt=new THREE.Color('#514b40');
+    const heightMix=THREE.MathUtils.clamp((at(x,z)-min)/850,0,1);
     const earth=low.clone().lerp(mid,THREE.MathUtils.smoothstep(heightMix,.08,.48)).lerp(high,THREE.MathUtils.smoothstep(heightMix,.48,.95));
     const c=earth.lerp(basalt,THREE.MathUtils.smoothstep(slope,.22,.82));
-    c.offsetHSL(variation*.22,variation*.55,variation);
+    c.offsetHSL(variation*.08,variation*.12,variation*.25);
     colors.set([c.r,c.g,c.b],i*3);
     if(x<size-1&&z<size-1){
       const a=i,b=i+1,c0=i+size,d=i+size+1,k=(z*(size-1)+x)*6;
@@ -165,7 +166,7 @@ export default function RaigadDEMScene({night,autoRotate}:{night:boolean;autoRot
     const at=(ix:number,iy:number)=>dem.elevations[iy*dem.size+ix];
     const a=THREE.MathUtils.lerp(at(x0,y0),at(x0+1,y0),tx);
     const b=THREE.MathUtils.lerp(at(x0,y0+1),at(x0+1,y0+1),tx);
-    return THREE.MathUtils.lerp(a,b,ty)-dem.min;
+    return (THREE.MathUtils.lerp(a,b,ty)-dem.min)*dem.verticalScale;
   }:()=>0,[dem]);
   if(error)return <Html center><div style={{color:'#fff',background:'#251b18',padding:16,borderRadius:8}}>Raigad elevation data could not load. {error}</div></Html>;
   if(!dem||!terrain)return <Html center><div style={{color:'#e9d1a6',background:'#111c2b',padding:14,borderRadius:8}}>Loading Raigad elevation surface…</div></Html>;
@@ -177,10 +178,10 @@ export default function RaigadDEMScene({night,autoRotate}:{night:boolean;autoRot
     <ambientLight intensity={night?.42:.82}/>
     <directionalLight position={[-900,1600,800]} color={night?'#d8b98a':'#fff0cf'} intensity={night?.65:1.65} castShadow shadow-mapSize={[2048,2048]}/>
     <hemisphereLight args={[night?'#9b8060':'#dce7e9',night?'#17130f':'#30251b',night?.22:.48]}/>
-    <Html position={[0,dem.max-dem.min+45,0]} center distanceFactor={900}>
+    <Html position={[0,(dem.max-dem.min)*dem.verticalScale+45,0]} center distanceFactor={900}>
       <div className="world-label">RAIGAD · REAL TERRAIN + SATELLITE <span>4.06 KM TERRAIN EXTENT · 1 KM LOCAL SURROUNDINGS</span></div>
     </Html>
-    <Html position={[-1250,dem.max-dem.min+20,900]} center distanceFactor={1050}>
+    <Html position={[-1250,(dem.max-dem.min)*dem.verticalScale+20,900]} center distanceFactor={1050}>
       <div style={{color:'#f4ead8',background:'#101a25cc',border:'1px solid #ffffff44',padding:'5px 8px',borderRadius:4,fontSize:9,letterSpacing:'.06em',whiteSpace:'nowrap'}}>
         {imagery?'SATELLITE IMAGERY LOADED':imageryError?'SATELLITE FALLBACK · ELEVATION ONLY':'LOADING SATELLITE IMAGERY…'}
       </div>
