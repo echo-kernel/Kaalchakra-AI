@@ -76,6 +76,17 @@ function GreatChaitya({x,z,scale=1}:{x:number;z:number;scale?:number}) {
     {Array.from({length:8},(_,i)=>{const a=i*Math.PI/4;return <mesh key={i} position={[Math.cos(a)*2.42,1.65,Math.sin(a)*2.42]} rotation={[0,-a,0]}><boxGeometry args={[.62,.78,.16]}/><Material color="#704637"/></mesh>;})}
   </group>;
 }
+function Temple({x,z,scale=1}:{x:number;z:number;scale?:number}) {
+  return <group position={[x,0,z]} scale={scale}>
+    <mesh position={[0,.28,0]} castShadow><boxGeometry args={[6,.56,6]}/><Material color="#a96e4b"/></mesh>
+    <mesh position={[0,.72,0]}><boxGeometry args={[5.5,.18,5.5]}/><Material color="#d0a675"/></mesh>
+    <mesh position={[0,1.55,0]} castShadow><boxGeometry args={[4.6,1.5,4.6]}/><Material color="#b87952"/></mesh>
+    <mesh position={[0,2.38,0]}><boxGeometry args={[5.1,.18,5.1]}/><Material color="#d3ab79"/></mesh>
+    <mesh position={[0,2.85,0]} castShadow><coneGeometry args={[2.35,1.0,4]}/><Material color="#8e5a40"/></mesh>
+    <mesh position={[0,3.42,0]}><boxGeometry args={[1.2,.16,1.2]}/><Material color="#d6b17e"/></mesh>
+    {[-1.5,0,1.5].map((p,i)=><mesh key={i} position={[p,1.1,2.32]}><boxGeometry args={[.55,.9,.12]}/><Material color="#51352b"/></mesh>)}
+  </group>;
+}
 function Site({year,showBuildings,showTrees,showGround,showWater,night,autoRotate}:{year:number;showBuildings:boolean;showTrees:boolean;showGround:boolean;showWater:boolean;night:boolean;autoRotate:boolean}) {
   const spin=useMemo(()=>new THREE.Group(),[]);
   const trees=useMemo(()=>Array.from({length:44},(_,i)=>({x:Math.cos(i*2.399)* (17+(i%4)*2),z:Math.sin(i*2.399)*(15+(i%5)*2),s:.72+(i%4)*.12})),[]);
@@ -93,10 +104,10 @@ function Site({year,showBuildings,showTrees,showGround,showWater,night,autoRotat
       </>}
       {showBuildings && <>
         {/* North–south axis with monastery courts to the east and sacred structures to the west. */}
-        {[-14,-5,4,13].map((z,i)=><Vihara key={z} x={8.2} z={z} rotation={0}/>)}
-        {[-10,0,10].map((z,i)=><Vihara key={z} x={-10.5} z={z} rotation={0}/>)}
-        <GreatChaitya x={-10.5} z={-15} scale={late?1.08:1}/>
-        <GreatChaitya x={-10.5} z={15} scale={.72}/>
+        {[-17,-11,-5,1,7,13,19].map((z)=><Vihara key={z} x={8.2} z={z} rotation={0}/>)}
+        {[-15,-7,1,9,17].map((z,i)=><Temple key={z} x={-10.5} z={z} scale={i===2?1.12:.82}/>)}
+        <GreatChaitya x={-10.5} z={-22} scale={late?1.08:1}/>
+        <GreatChaitya x={-10.5} z={23} scale={.72}/>
         <MiniStupa x={-5} z={-7} scale={.75}/><MiniStupa x={-5} z={-2} scale={.55}/>
         <MiniStupa x={-5} z={6} scale={.7}/><MiniStupa x={-5} z={11} scale={.52}/>
         <MiniStupa x={-15} z={-5} scale={.48}/><MiniStupa x={-15} z={7} scale={.5}/>
