@@ -271,7 +271,7 @@ function RaigadScene({night,autoRotate}:{night:boolean;autoRotate:boolean}){
       {/* Gangasagar and secondary cisterns: stone retaining walls with visible water surface. */}
       {[[ -17,-17,7,5],[-8,-18,4.5,3.5],[21,5,4,3]] .map(([x,z,w,h],i)=><group key={i} position={[x,11.95,z]}>
         <FortStone position={[0,.3,0]} scale={[w,.6,h]} color="#817b68"/>
-        <mesh position={[0,.64,0]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[w-.5,h-.5]}/><meshStandardMaterial color={night?'#244b5a':'#477d83'} roughness={.25} metalness:.12/></mesh>
+        <mesh position={[0,.64,0]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[w-.5,h-.5]}/><meshStandardMaterial color={night?'#244b5a':'#477d83'} roughness={.25} metalness={.12}/></mesh>
       </group>)}
       {/* Hirkani bastion projects over the dramatic western escarpment. */}
       <group position={[-27,9,-1]}>
