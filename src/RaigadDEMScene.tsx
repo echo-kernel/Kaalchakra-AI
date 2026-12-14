@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
+import { Html } from '@react-three/drei';
 
 type Dem = { size:number; mpp:number; elevations:Float32Array; min:number; max:number; summitX:number; summitY:number };
 
@@ -39,9 +40,11 @@ function buildTerrain(dem:Dem){
     const dx=(at(x+1,z)-at(x-1,z))/(2*mpp),dz=(at(x,z+1)-at(x,z-1))/(2*mpp);
     const slope=Math.min(1,Math.hypot(dx,dz));
     const variation=(Math.sin(x*.37+z*.19)+Math.cos(z*.23-x*.31))*.018;
-    const low=new THREE.Color('#40523a'),high=new THREE.Color('#756e5e'),cliff=new THREE.Color('#554d45');
-    const c=low.clone().lerp(high,THREE.MathUtils.clamp(h/850,0,1)).lerp(cliff,THREE.MathUtils.smoothstep(slope,.28,.9));
-    c.offsetHSL(0,0,variation);
+    const low=new THREE.Color('#66583d'),mid=new THREE.Color('#806b4d'),high=new THREE.Color('#756b5b'),basalt=new THREE.Color('#39352f');
+    const heightMix=THREE.MathUtils.clamp(h/850,0,1);
+    const earth=low.clone().lerp(mid,THREE.MathUtils.smoothstep(heightMix,.08,.48)).lerp(high,THREE.MathUtils.smoothstep(heightMix,.48,.95));
+    const c=earth.lerp(basalt,THREE.MathUtils.smoothstep(slope,.22,.82));
+    c.offsetHSL(variation*.22,variation*.55,variation);
     colors.set([c.r,c.g,c.b],i*3);
     if(x<size-1&&z<size-1){
       const a=i,b=i+1,c0=i+size,d=i+size+1,k=(z*(size-1)+x)*6;
@@ -89,7 +92,7 @@ function traceFortWall(dem:Dem){
 function WallDetails({points}:{points:{x:number;z:number;y:number}[]}){
   const instances=useMemo(()=>{
     const count=Math.floor(points.length/5);
-    const mesh=new THREE.InstancedMesh(new THREE.BoxGeometry(4.5,2.4,3.2),new THREE.MeshStandardMaterial({color:'#8c8171',roughness:1}),count);
+    const mesh=new THREE.InstancedMesh(new THREE.BoxGeometry(4.5,2.4,3.2),new THREE.MeshStandardMaterial({color:'#66513a',roughness:1}),count);
     const dummy=new THREE.Object3D();
     for(let i=0;i<count;i++){
       const p=points[i*5];dummy.position.set(p.x,p.y+7.2,p.z);
@@ -112,11 +115,11 @@ export default function RaigadDEMScene({night,autoRotate}:{night:boolean;autoRot
   if(!dem||!terrain||!wall)return <Html center><div style={{color:'#e9d1a6',background:'#111c2b',padding:14,borderRadius:8}}>Loading real Raigad elevation data…</div></Html>;
   return <group ref={spin}>
     <mesh geometry={terrain} receiveShadow castShadow><meshStandardMaterial vertexColors roughness={1}/></mesh>
-    <mesh geometry={wall.geometry} castShadow receiveShadow><meshStandardMaterial color="#62594f" roughness={.98} side={THREE.DoubleSide}/></mesh>
+    <mesh geometry={wall.geometry} castShadow receiveShadow><meshStandardMaterial color="#514538" roughness={.98} side={THREE.DoubleSide}/></mesh>
     <WallDetails points={wall.points}/>
     <ambientLight intensity={night?.32:.72}/>
-    <directionalLight position={[-900,1600,800]} intensity={night?.75:2.2} castShadow shadow-mapSize={[2048,2048]}/>
-    <hemisphereLight args={['#c4d4df',night?'#111a1b':'#35402f',night?.3:.48]}/>
+    <directionalLight position={[-900,1600,800]} color={night?'#d8b98a':'#fff0cf'} intensity={night?.65:1.8} castShadow shadow-mapSize={[2048,2048]}/>
+    <hemisphereLight args={[night?'#9b8060':'#f0d6a6',night?'#17130f':'#30251b',night?.22:.38]}/>
     <Html position={[0,dem.max-dem.min+35,0]} center distanceFactor={800}><div className="world-label">RAIGAD · REAL ELEVATION TERRAIN <span>SRTM / TERRARIUM · ~9 M SOURCE GRID</span></div></Html>
   </group>;
 }
