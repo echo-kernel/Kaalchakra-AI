@@ -32,28 +32,46 @@ function Column({x,z,height=2.25}:{x:number;z:number;height?:number}) {
   </group>;
 }
 function CellBlock({x,z,rotation=0}:{x:number;z:number;rotation?:number}) {
+  // Schematic four-sided monastic range: small cells face a shared open court.
+  const doors = [-2.55,-1.55,-.55,.55,1.55,2.55];
   return <group position={[x,0,z]} rotation={[0,rotation,0]}>
-    <mesh position={[0,.55,0]} castShadow receiveShadow><boxGeometry args={[7.5,1.1,7.2]}/><Material color={brick}/></mesh>
-    <mesh position={[0,1.12,0]}><boxGeometry args={[7.7,.18,7.4]}/><Material color={brickLight}/></mesh>
-    <mesh position={[0,1.48,0]}><boxGeometry args={[6.25,.58,5.95]}/><Material color="#4c342b"/></mesh>
-    <mesh position={[0,1.8,0]}><boxGeometry args={[7.15,.2,6.85]}/><Material color={brickLight}/></mesh>
-    {[-2.65,-1.6,-.55,.55,1.6,2.65].map((p,i)=><group key={i} position={[p,0,3.62]}>
-      <mesh position={[0,.86,0]}><boxGeometry args={[.78,1.52,.1]}/><Material color="#4b3028"/></mesh>
-      <mesh position={[0,1.65,0]}><boxGeometry args={[.94,.16,.24]}/><Material color={sandstone}/></mesh>
+    <mesh position={[0,.12,0]} receiveShadow><boxGeometry args={[9.4,.24,9.1]}/><Material color="#9b795b"/></mesh>
+    <mesh position={[0,.27,0]}><boxGeometry args={[8.9,.12,8.6]}/><Material color="#d0ad82"/></mesh>
+    {[-1,1].map(side=><group key={side}>
+      <mesh position={[side*3.92,1.25,0]} castShadow receiveShadow><boxGeometry args={[1.05,2.35,8.45]}/><Material color={brick}/></mesh>
+      <mesh position={[0,1.25,side*3.72]} castShadow receiveShadow><boxGeometry args={[6.9,2.35,1.05]}/><Material color={brick}/></mesh>
+      <mesh position={[side*3.92,2.48,0]}><boxGeometry args={[1.28,.2,8.7]}/><Material color={brickLight}/></mesh>
+      <mesh position={[0,2.48,side*3.72]}><boxGeometry args={[7.2,.2,1.28]}/><Material color={brickLight}/></mesh>
+      {doors.map((p,i)=><group key={i}>
+        <mesh position={[side*3.37,.92,p]}><boxGeometry args={[.045,1.48,.62]}/><Material color="#392b25"/></mesh>
+        <mesh position={[p,.92,side*3.17]}><boxGeometry args={[.62,1.48,.045]}/><Material color="#392b25"/></mesh>
+        <mesh position={[side*3.34,1.72,p]}><boxGeometry args={[.18,.13,.82]}/><Material color={sandstone}/></mesh>
+        <mesh position={[p,1.72,side*3.14]}><boxGeometry args={[.82,.13,.18]}/><Material color={sandstone}/></mesh>
+      </group>)}
+      {[-2.8,-1.4,0,1.4,2.8].map((p,i)=><Column key={i} x={side*3.05} z={p} height={2.05}/>)}
     </group>)}
-    {[-2.7,-1.35,0,1.35,2.7].map((p,i)=><Column key={i} x={p} z={-3.02} height={1.9}/>)}
-    <mesh position={[0,1.95,0]}><boxGeometry args={[7.45,.16,7.12]}/><Material color="#d0a16c"/></mesh>
-    <mesh position={[0,2.12,0]}><boxGeometry args={[5.8,.12,5.5]}/><Material color="#634131"/></mesh>
-    <mesh position={[0,1.65,0]}><boxGeometry args={[3.5,.12,3.5]}/><Material color="#9b7859"/></mesh>
+    {[-3.2,-1.6,0,1.6,3.2].map((p,i)=><mesh key={i} position={[p,.23,0]}><boxGeometry args={[.035,.025,6.6]}/><Material color="#8e6d50"/></mesh>)}
+    <mesh position={[0,2.65,0]}><boxGeometry args={[9.25,.16,8.95]}/><Material color="#c28b60"/></mesh>
+    {[-1,1].map(side=><mesh key={side} position={[side*3.92,2.79,0]}><boxGeometry args={[1.38,.22,9.15]}/><Material color="#d3a879"/></mesh>)}
+    {[-1,1].map(side=><mesh key={side} position={[0,2.79,side*3.72]}><boxGeometry args={[7.55,.22,1.38]}/><Material color="#d3a879"/></mesh>)}
+    <mesh position={[0,.18,0]}><boxGeometry args={[5.9,.08,5.9]}/><Material color="#b99a76"/></mesh>
+    <mesh position={[0,.235,0]}><cylinderGeometry args={[.65,.72,.08,20]}/><Material color="#8b684b"/></mesh>
+    <mesh position={[0,.38,0]}><cylinderGeometry args={[.42,.5,.22,20]}/><Material color="#c2a17a"/></mesh>
   </group>;
 }
 function Vihara({x,z,rotation=0}:{x:number;z:number;rotation?:number}) {
   return <group position={[x,0,z]} rotation={[0,rotation,0]}>
-    <mesh position={[0,.14,0]}><boxGeometry args={[9,.28,8.6]}/><Material color="#c7a078"/></mesh>
-    <mesh position={[0,.28,0]}><boxGeometry args={[8.5,.16,8.1]}/><Material color="#76513b"/></mesh>
+    <mesh position={[0,.14,0]} castShadow><boxGeometry args={[10.8,.28,10.4]}/><Material color="#b18a65"/></mesh>
+    <mesh position={[0,.29,0]}><boxGeometry args={[10.2,.12,9.8]}/><Material color="#d3b38a"/></mesh>
     <CellBlock x={0} z={0}/>
-    <mesh position={[0,1.4,0]}><boxGeometry args={[2.1,.12,2.1]}/><Material color="#b48b62"/></mesh>
-    <mesh position={[0,1.75,0]}><boxGeometry args={[1.5,.58,1.5]}/><Material color="#d5b98c"/></mesh>
+    {/* Entry stair and ceremonial threshold on the south-facing side. */}
+    {[0,1,2].map(i=><mesh key={i} position={[0,.12+i*.16,5.15+i*.42]} castShadow><boxGeometry args={[2.6,.22,.48]}/><Material color="#b68b63"/></mesh>)}
+    <mesh position={[0,1.1,4.38]}><boxGeometry args={[1.35,1.75,.16]}/><Material color="#4b3028"/></mesh>
+    <mesh position={[0,2.02,4.38]}><boxGeometry args={[1.75,.18,.38]}/><Material color={sandstone}/></mesh>
+    {[-4.2,4.2].map((p,i)=><group key={i} position={[p,0,4.25]}>
+      <mesh position={[0,1.12,0]} castShadow><boxGeometry args={[.22,2.25,.22]}/><Material color="#c59b70"/></mesh>
+      <mesh position={[0,2.28,0]}><boxGeometry args={[.75,.18,.75]}/><Material color={sandstone}/></mesh>
+    </group>)}
   </group>;
 }
 function MiniStupa({x,z,scale=1}:{x:number;z:number;scale?:number}) {
@@ -112,6 +130,14 @@ function Site({year,showBuildings,showTrees,showGround,showWater,night,autoRotat
         <MiniStupa x={-5} z={6} scale={.7}/><MiniStupa x={-5} z={11} scale={.52}/>
         <MiniStupa x={-15} z={-5} scale={.48}/><MiniStupa x={-15} z={7} scale={.5}/>
         {[-16,-12,-8,-4,0,4,8,12,16].map((z,i)=><mesh key={z} position={[-1.3,.38,z]} castShadow><boxGeometry args={[.35,.72,.35]}/><Material color="#b17d55"/></mesh>)}
+        {/* Small satellite shrines, paved processional court and low boundary markers. */}
+        {[-19,-14,14,19].map((z,i)=><group key={z} position={[17,.0,z]}>
+          <mesh position={[0,.22,0]} castShadow><boxGeometry args={[2.1,.44,2.1]}/><Material color="#a97551"/></mesh>
+          <mesh position={[0,.82,0]}><cylinderGeometry args={[.65,.82,.78,10]}/><Material color="#c18c62"/></mesh>
+          <mesh position={[0,1.42,0]}><coneGeometry args={[.55,.55,8]}/><Material color="#d0a878"/></mesh>
+        </group>)}
+        {Array.from({length:18},(_,i)=><mesh key={i} position={[-19+i*2.15,.31,27]} castShadow><boxGeometry args={[.55,.62,.55]}/><Material color="#b17d55"/></mesh>)}
+        {[-22,-18,-14,-10,-6,-2,2,6,10,14,18,22].map((z,i)=><mesh key={z} position={[2,.29,z]}><boxGeometry args={[.045,.025,.9]}/><Material color="#8c6c4f"/></mesh>)}
         <mesh position={[8,.38,21]}><boxGeometry args={[10,.7,1]}/><Material color="#ad7954"/></mesh>
       </>}
       {showTrees && trees.map((p,i)=><Tree key={i} x={p.x} z={p.z} scale={p.s}/>)}
