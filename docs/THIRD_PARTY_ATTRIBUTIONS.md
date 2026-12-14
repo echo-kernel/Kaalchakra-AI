@@ -30,7 +30,7 @@ The imagery requires an internet connection. If the tile service is unavailable 
 
 The official district page identifies the Maha Darwaja, Ganga Sagar Lake, Nagarkhana Darwaja, the throne court and Hirkani Buruj. The gallery includes photographs of the throne place, Nagarkhana Darwaja, Samadhi, Jagdishwar Temple, Maha Darwaja, marketplace ruins and Takmak Tok. These references guide later monument modelling; they do not provide georeferenced archaeological footprints.
 
-## Reconstruction limits
+## Landmark reconstruction notes\n\nThe individually modelled Raigad monument studies and their evidence/limitations are documented in [RAIGAD_LANDMARK_RECONSTRUCTION.md](./RAIGAD_LANDMARK_RECONSTRUCTION.md). These are architectural studies with approximate relative anchors, not survey-positioned footprints.\n\n## Reconstruction limits
 
 The previous automatically traced perimeter wall has been removed because an elevation threshold is not a reliable substitute for a surveyed fortification plan. No monument footprints are currently claimed to be survey-positioned. Accurate placement and detailed modelling of the Maha Darwaja, Nagarkhana, Raj Sadar, Jagdishwar Temple, Samadhi, Bazaar Peth, tanks and bastions still require measured plans, elevations, archaeological records or field survey.
 
