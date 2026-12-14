@@ -196,10 +196,10 @@ export default function App() {
             <Environment preset={night?'night':'sunset'}/>
             <OrbitControls makeDefault minDistance={fortMode&&fortIndex===0?120:12} maxDistance={fortMode&&fortIndex===0?9000:82} maxPolarAngle={Math.PI/2.04} enableDamping/>
           </Canvas>
-          <div className="canvas-hint">DRAG TO ORBIT · SCROLL TO ZOOM · TWO-FINGER PAN</div><div className="canvas-stamp">SITE STUDY <span>SCHEMATIC SCALE</span></div>
+          <div className="canvas-hint">DRAG TO ORBIT · SCROLL TO ZOOM · TWO-FINGER PAN</div><div className="canvas-stamp">SITE STUDY <span>ELEVATION-DERIVED TERRAIN</span></div>
           {cinema && <div className="cinema-overlay"><span><Camera size={15}/> CINEMA FRAMING MODE</span><b>Compose your camera angle</b><small>Video rendering is not connected yet.</small></div>}
         </div>
-        <div className="viewer-footer"><span><MapPin size={14}/> {fortMode?fort.name+' Fort · schematic reconstruction':'Nalanda Mahavihara · schematic reconstruction'}</span><span>PROCEDURAL 3D · NOT A SURVEY MODEL</span></div>
+        <div className="viewer-footer"><span><MapPin size={14}/> {fortMode?(fortIndex===0?'Raigad · elevation-derived terrain study':fort.name+' Fort · schematic study'):'Nalanda Mahavihara · schematic reconstruction'}</span><span>REAL ELEVATION DATA · WALL TRACE APPROXIMATE</span></div>
         <div className="scene-toolbar"><button onClick={()=>setAutoRotate(!autoRotate)} className={autoRotate?'selected':''}><RotateCcw size={14}/> {autoRotate?'Stop rotation':'Auto rotate'}</button><button onClick={()=>setNight(!night)}>{night?<Sun size={14}/>:<Moon size={14}/>} {night?'Day lighting':'Night lighting'}</button><button onClick={()=>setResetKey(k=>k+1)}><Compass size={14}/> Reset camera</button></div>
       </div>
       <aside className="side-panel">
@@ -210,7 +210,7 @@ export default function App() {
         <div className="layer-list">{layers.map(layer=><button key={layer.name} onClick={()=>layer.set(!layer.value)}><span>{layer.value?<Eye size={14}/>:<EyeOff size={14}/>} {layer.name}</span><i className={layer.value?'switch on':'switch'}/></button>)}</div>
         <div className="divider"/>
         <div className="panel-title">HISTORICAL INTEGRITY</div>
-        <div className="confidence"><BookOpen size={16}/><div><b>{fortMode?'Evidence-informed fort study':era.status}</b><small>{fortMode?'Raigad’s named monuments and excavated structure types are documented; this terrain and their relative placement are interpretive pending georeferenced survey plans.':'Documented site typologies; interpretive placement and elevations.'}</small></div></div>
+        <div className="confidence"><BookOpen size={16}/><div><b>{fortMode?'Evidence-informed fort study':era.status}</b><small>{fortMode?'Raigad’s named monuments and excavated structure types are documented; the terrain is elevation-derived, while wall placement and archaeological building locations still need survey validation.':'Documented site typologies; interpretive placement and elevations.'}</small></div></div>
         <p className="description">{fortMode?fort.summary:era.summary}</p>
         <div className="source-note"><b>{fortMode?'Research basis · Maharashtra fort heritage':'Research basis · UNESCO / ASI'}</b><span>{fortMode?'ASI records the Mahadarwaja, Simhasana, Nagarkhana, Jagdishwar temple, Bazarpet, Hathi tank walls, Palki and Meena gateways, Samadhi area and Ashtapradhan Wada. The model is not georeferenced and does not claim exact dimensions.':'Quadrangular viharas, central courtyards, axial site planning, stupas and chaityas are documented. Lost structures and exact phase-by-phase placement are not invented as facts.'}</span></div>
         <button className="primary-btn" onClick={()=>setCinema(!cinema)}><Play size={15} fill="currentColor"/> {cinema?'Return to exploration':'Prepare cinema view'}</button>
