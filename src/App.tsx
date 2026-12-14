@@ -155,6 +155,8 @@ const forts:FortInfo[]=[{name:'Raigad',district:'Raigad · Maharashtra',summary:
 function FortScene({fortIndex,night,autoRotate}:{fortIndex:number;night:boolean;autoRotate:boolean}){const spin=useMemo(()=>new THREE.Group(),[]);const f=forts[fortIndex];useFrame((_,d)=>{if(autoRotate)spin.rotation.y+=d*.015;});return <group><primitive object={spin}><mesh rotation={[-Math.PI/2,0,0]} position={[0,-.5,0]} receiveShadow><planeGeometry args={[130,130]}/><meshStandardMaterial color={night?'#1c2927':'#52694e'}/></mesh><mesh position={[0,1,0]} scale={[1.7,1,1.45]} castShadow><dodecahedronGeometry args={[9,2]}/><meshStandardMaterial color="#655f51" roughness={1}/></mesh><mesh position={[0,4.1,0]} scale={[1.25,.5,1.1]} castShadow><dodecahedronGeometry args={[8,1]}/><meshStandardMaterial color="#77705c" roughness={1}/></mesh><mesh position={[0,6,0]}><cylinderGeometry args={[13,15,1.2,14]}/><meshStandardMaterial color="#82775f"/></mesh>{Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return <group key={i} position={[Math.cos(a)*11.8,6.8,Math.sin(a)*11.8]} rotation={[0,-a,0]}><mesh castShadow><boxGeometry args={[7.3,1.8,.9]}/><meshStandardMaterial color="#77766a"/></mesh>{[-2.6,-1.3,0,1.3,2.6].map((v,j)=><mesh key={j} position={[v,1.08,0]}><boxGeometry args={[.55,.4,1.05]}/><meshStandardMaterial color="#99917c"/></mesh>)}</group>;})}{[-1,1].map(side=><group key={side} position={[side*11.8,6.8,0]}><mesh position={[0,.5,0]}><cylinderGeometry args={[2.2,2.5,2.3,12]}/><meshStandardMaterial color="#77766a"/></mesh><mesh position={[0,1.75,0]}><cylinderGeometry args={[2.2,2.2,.2,12]}/><meshStandardMaterial color="#9a927b"/></mesh></group>)}<group position={[0,6.8,12.3]}><mesh position={[0,1.3,0]}><boxGeometry args={[5.4,3,1.4]}/><meshStandardMaterial color="#777467"/></mesh><mesh position={[0,1,.8]}><boxGeometry args={[1.5,2,.1]}/><meshStandardMaterial color="#302e29"/></mesh></group>{[-5,0,5].map((x,i)=><group key={x} position={[x,6.8,-2+(i%2)*4]}><mesh position={[0,.5,0]}><boxGeometry args={[3.6,.8,3.1]}/><meshStandardMaterial color="#9a8b70"/></mesh><mesh position={[0,1.5,0]}><boxGeometry args={[3,1.2,2.5]}/><meshStandardMaterial color="#9c7957"/></mesh><mesh position={[0,2.3,0]}><coneGeometry args={[2.2,1,4]}/><meshStandardMaterial color="#514b3e"/></mesh></group>)}<mesh position={[-7,6.9,5]}><boxGeometry args={[3.4,.15,2.8]}/><meshStandardMaterial color="#3d7881"/></mesh>{Array.from({length:30},(_,i)=>{const a=i*2.399,r=18+(i%5)*3;return <Tree key={i} x={Math.cos(a)*r} z={Math.sin(a)*r} scale={.65+(i%4)*.12}/>})}<Html position={[0,14,0]} center distanceFactor={20}><div className="world-label">{f.name.toUpperCase()} FORT · SAHYADRI <span>HISTORICAL STUDY</span></div></Html></primitive><ambientLight intensity={night?.3:.8}/><directionalLight position={[16,28,12]} intensity={night?.7:2} castShadow shadow-mapSize={[2048,2048]}/></group>;}
 export default function App() {
   const [eraIndex,setEraIndex]=useState(1);
+  const [fortMode,setFortMode]=useState(false);
+  const [fortIndex,setFortIndex]=useState(0);
   const [night,setNight]=useState(false);
   const [autoRotate,setAutoRotate]=useState(false);
   const [showBuildings,setShowBuildings]=useState(true);
@@ -164,6 +166,7 @@ export default function App() {
   const [resetKey,setResetKey]=useState(0);
   const [cinema,setCinema]=useState(false);
   const era=eras[eraIndex];
+  const fort=forts[fortIndex];
   const layers=[{name:'Architecture',value:showBuildings,set:setShowBuildings},{name:'Vegetation',value:showTrees,set:setShowTrees},{name:'Terrain & axis',value:showGround,set:setShowGround},{name:'Water features',value:showWater,set:setShowWater}];
   return <main className="app-shell">
     <header className="topbar">
@@ -171,38 +174,37 @@ export default function App() {
       <div className="top-actions"><span className="status-dot"/> DEVELOPMENT BUILD <span className="region">INDIA PILOT</span></div>
     </header>
     <section className="hero">
-      <div><div className="eyebrow"><Activity size={14}/> AN INTERACTIVE AI TIME MACHINE</div><h1>Walk through<br/><em>lost worlds.</em></h1><p>Explore an evidence-informed Nalanda site study. Orbit the environment, inspect architectural layers and move through broad historical periods.</p></div>
-      <div className="hero-meta"><div><small>ACTIVE EXPERIENCE</small><strong><MapPin size={15}/> Nalanda, Bihar · India</strong></div><div><small>TIME PERIOD</small><strong><Clock3 size={15}/> {era.year} CE · approximate</strong></div></div>
+      <div><div className="eyebrow"><Activity size={14}/> AN INTERACTIVE AI TIME MACHINE</div><h1>Walk through<br/><em>lost worlds.</em></h1><p>{fortMode?'Explore the Sahyadri hill forts associated with Chhatrapati Shivaji Maharaj. Inspect ramparts, gateways, plateau buildings and rugged terrain.':'Explore an evidence-informed Nalanda site study. Orbit the environment, inspect architectural layers and move through broad historical periods.'}</p></div>
+      <div className="hero-meta"><div><small>ACTIVE EXPERIENCE</small><strong><MapPin size={15}/> {fortMode?fort.name+' Fort · '+fort.district:'Nalanda, Bihar · India'}</strong></div><div><small>TIME PERIOD</small><strong><Clock3 size={15}/> {era.year} CE · approximate</strong></div></div>
     </section>
+    <nav className="site-selector"><span>HISTORICAL WORLDS</span><button className={!fortMode?'chosen':''} onClick={()=>setFortMode(false)}>Nalanda</button><button className={fortMode?'chosen':''} onClick={()=>setFortMode(true)}>Shivaji Maharaj’s Forts</button>{fortMode&&<select aria-label="Choose fort" value={fortIndex} onChange={e=>setFortIndex(Number(e.target.value))}>{forts.map((f,i)=><option key={f.name} value={i}>{f.name} Fort</option>)}</select>}</nav>
     <section className="workspace">
       <div className="viewer">
         <div className="viewer-head"><div><span className="live-indicator"/> 3D HISTORICAL ENVIRONMENT <small>INTERACTIVE SITE STUDY</small></div><div className="view-tools"><button className={!cinema?'active':''} onClick={()=>setCinema(false)}><Compass size={15}/> Explore</button><button className={cinema?'active':''} onClick={()=>setCinema(true)}><Camera size={15}/> Cinema</button></div></div>
         <div className="canvas-wrap">
           <Canvas key={resetKey} shadows gl={{antialias:true,powerPreference:"high-performance",toneMapping:THREE.ACESFilmicToneMapping}} camera={{position:[38,30,43],fov:38}} dpr={[1,1.6]}>
             <color attach="background" args={[night?'#0a1423':'#182535']}/><fog attach="fog" args={[night?'#0a1423':'#182535',42,105]}/>
-            <Site year={era.year} showBuildings={showBuildings} showTrees={showTrees} showGround={showGround} showWater={showWater} night={night} autoRotate={autoRotate}/>
+            {fortMode?<FortScene fortIndex={fortIndex} night={night} autoRotate={autoRotate}/>:<Site year={era.year} showBuildings={showBuildings} showTrees={showTrees} showGround={showGround} showWater={showWater} night={night} autoRotate={autoRotate}/>}
             <Environment preset={night?'night':'sunset'}/>
             <OrbitControls makeDefault minDistance={12} maxDistance={82} maxPolarAngle={Math.PI/2.04} enableDamping/>
           </Canvas>
           <div className="canvas-hint">DRAG TO ORBIT · SCROLL TO ZOOM · TWO-FINGER PAN</div><div className="canvas-stamp">SITE STUDY <span>SCHEMATIC SCALE</span></div>
           {cinema && <div className="cinema-overlay"><span><Camera size={15}/> CINEMA FRAMING MODE</span><b>Compose your camera angle</b><small>Video rendering is not connected yet.</small></div>}
         </div>
-        <div className="viewer-footer"><span><MapPin size={14}/> Nalanda Mahavihara · schematic reconstruction</span><span>PROCEDURAL 3D · NOT A SURVEY MODEL</span></div>
+        <div className="viewer-footer"><span><MapPin size={14}/> {fortMode?fort.name+' Fort · schematic reconstruction':'Nalanda Mahavihara · schematic reconstruction'}</span><span>PROCEDURAL 3D · NOT A SURVEY MODEL</span></div>
         <div className="scene-toolbar"><button onClick={()=>setAutoRotate(!autoRotate)} className={autoRotate?'selected':''}><RotateCcw size={14}/> {autoRotate?'Stop rotation':'Auto rotate'}</button><button onClick={()=>setNight(!night)}>{night?<Sun size={14}/>:<Moon size={14}/>} {night?'Day lighting':'Night lighting'}</button><button onClick={()=>setResetKey(k=>k+1)}><Compass size={14}/> Reset camera</button></div>
       </div>
       <aside className="side-panel">
-        <div className="panel-title">TIME MACHINE <span>01 / 03</span></div>
-        <div className="year-display"><small>SELECT HISTORICAL PERIOD</small><strong>{era.year} <i>CE</i></strong><p>{era.name}</p></div>
-        <input aria-label="Historical era" type="range" min="0" max="2" step="1" value={eraIndex} onChange={e=>setEraIndex(Number(e.target.value))}/>
-        <div className="range-labels"><span>600 CE</span><span>800 CE</span><span>1100 CE</span></div>
+        <div className="panel-title">{fortMode?'FORT FIELD GUIDE':'TIME MACHINE'} <span>{fortMode?'MAHARASHTRA':'01 / 03'}</span></div>
+        {fortMode?<div className="year-display"><small>{fort.district.toUpperCase()}</small><strong style={{fontSize:29}}>{fort.name} <i>FORT</i></strong><p>Maratha hill-fort heritage</p><div className="fort-feature"><b>FEATURES</b><span>{fort.feature}</span></div></div>:<><div className="year-display"><small>SELECT HISTORICAL PERIOD</small><strong>{era.year} <i>CE</i></strong><p>{era.name}</p></div><input aria-label="Historical era" type="range" min="0" max="2" step="1" value={eraIndex} onChange={e=>setEraIndex(Number(e.target.value))}/><div className="range-labels"><span>600 CE</span><span>800 CE</span><span>1100 CE</span></div></>}
         <div className="divider"/>
         <div className="panel-title"><span className="title-icon"><Layers3 size={13}/> SCENE LAYERS</span><span>TOGGLE</span></div>
         <div className="layer-list">{layers.map(layer=><button key={layer.name} onClick={()=>layer.set(!layer.value)}><span>{layer.value?<Eye size={14}/>:<EyeOff size={14}/>} {layer.name}</span><i className={layer.value?'switch on':'switch'}/></button>)}</div>
         <div className="divider"/>
         <div className="panel-title">HISTORICAL INTEGRITY</div>
-        <div className="confidence"><BookOpen size={16}/><div><b>{era.status}</b><small>Documented site typologies; interpretive placement and elevations.</small></div></div>
-        <p className="description">{era.summary}</p>
-        <div className="source-note"><b>Research basis · UNESCO / ASI</b><span>Quadrangular viharas, central courtyards, axial site planning, stupas and chaityas are documented. Lost structures and exact phase-by-phase placement are not invented as facts.</span></div>
+        <div className="confidence"><BookOpen size={16}/><div><b>{fortMode?'Evidence-informed fort study':era.status}</b><small>{fortMode?'Known fort features are represented schematically; exact topography and building placement require measured survey data.':'Documented site typologies; interpretive placement and elevations.'}</small></div></div>
+        <p className="description">{fortMode?fort.summary:era.summary}</p>
+        <div className="source-note"><b>{fortMode?'Research basis · Maharashtra fort heritage':'Research basis · UNESCO / ASI'}</b><span>{fortMode?'Fort names and broad historical associations are documented; this 3D layout is an interpretive concept, not a surveyed fort plan.':'Quadrangular viharas, central courtyards, axial site planning, stupas and chaityas are documented. Lost structures and exact phase-by-phase placement are not invented as facts.'}</span></div>
         <button className="primary-btn" onClick={()=>setCinema(!cinema)}><Play size={15} fill="currentColor"/> {cinema?'Return to exploration':'Prepare cinema view'}</button>
         <div className="small-note"><Volume2 size={12}/> Narration, camera-path recording and MP4 export are not active yet.</div>
       </aside>
