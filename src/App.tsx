@@ -36,13 +36,13 @@ export default function App() {
             <button onClick={() => setResetKey(v => v + 1)} style={buttonStyle}>Reset view</button>
           </div>
         </div>
-        <div style={{ height: 'min(72vh, 760px)', minHeight: 430, position: 'relative' }}>
-          <Canvas key={resetKey} shadows gl={{ antialias: true, powerPreference: 'high-performance', toneMapping: THREE.ACESFilmicToneMapping }} camera={{ position: [2400, 1600, 2800], fov: 42, near: 0.1, far: 16000 }} dpr={[1, 1.6]}>
+        <div style={{ height: 'min(78vh, 820px)', minHeight: 500, position: 'relative' }}>
+          <Canvas key={resetKey} shadows gl={{ antialias: true, powerPreference: 'high-performance', toneMapping: THREE.ACESFilmicToneMapping }} camera={{ position: [820, 620, 980], fov: 42, near: 0.1, far: 12000 }} dpr={[1, 1.6]}>
             <color attach="background" args={[night ? '#0a1423' : '#182535']} />
             <fog attach="fog" args={[night ? '#0a1423' : '#182535', 5200, 11500]} />
             <RaigadDEMScene night={night} autoRotate={autoRotate} />
             <Environment preset={night ? 'night' : 'sunset'} />
-            <OrbitControls makeDefault target={[0, 680, 0]} minDistance={180} maxDistance={9000} maxPolarAngle={Math.PI / 2.04} enableDamping />
+            <OrbitControls makeDefault target={[0, 240, 0]} minDistance={90} maxDistance={7000} maxPolarAngle={Math.PI / 2.04} enableDamping />
           </Canvas>
           <div style={{ position: 'absolute', bottom: 12, left: 14, fontSize: 10, color: '#e7dfd0', letterSpacing: '.1em', textShadow: '0 1px 4px #000' }}>DRAG TO ORBIT · PINCH / SCROLL TO ZOOM · TWO-FINGER PAN</div>
         </div>
