@@ -60,8 +60,8 @@ function RajSabha(){
     <mesh position={[0,.75,0]}><boxGeometry args={[65,.18,36]}/><primitive object={basaltLight} attach="material"/></mesh>
     {/* Low surviving perimeter and measured court proportion: 220 × 124 ft. */}
     {[-1,1].map(s=><group key={s}>
-      <StoneCourse x={s*32} z={0} width={1.8} depth={38} height=1.5/>
-      <StoneCourse x={0} z={s*18} width={67} depth={1.8} height=1.5/>
+      <StoneCourse x={s*32} z={0} width={1.8} depth={38} height={1.5}/>
+      <StoneCourse x={0} z={s*18} width={67} depth={1.8} height={1.5}/>
     </group>)}
     <mesh position={[0,1.05,-10]}><boxGeometry args={[5,.45,3]}/><primitive object={basalt} attach="material"/></mesh>
     <mesh position={[0,1.55,-10]}><boxGeometry args={[2.8,.55,1.8]}/><primitive object={warmStone} attach="material"/></mesh>
@@ -70,7 +70,7 @@ function RajSabha(){
 }
 function Nagarkhana(){
   return <group>
-    <StoneCourse x={0} z={0} width={18} depth=4 height={9} rows={5}/>
+    <StoneCourse x={0} z={0} width={18} depth={4} height={9} rows={5}/>
     <mesh position={[0,4,2.1]}><boxGeometry args={[5.5,7,.15]}/><primitive object={shadowStone} attach="material"/></mesh>
     <mesh position={[0,7.65,2.25]}><boxGeometry args={[7.5,.8,1.2]}/><primitive object={basaltLight} attach="material"/></mesh>
     <mesh position={[0,9.3,0]}><boxGeometry args={[20,1.2,7]}/><primitive object={basalt} attach="material"/></mesh>
@@ -82,8 +82,8 @@ function Bazaar(){
     {[-1,1].map((s)=> <group key={s} position={[s*10,0,0]}>
       {Array.from({length:8},(_,i)=><group key={i} position={[0,0,(i-3.5)*7]}>
         <mesh position={[0,.35,0]}><boxGeometry args={[12,.7,6]}/><primitive object={warmStone} attach="material"/></mesh>
-        <StoneCourse x={0} z={-2.35} width={11} depth=.65 height=2.3 rows={2}/>
-        <StoneCourse x={0} z={2.35} width={11} depth=.65 height=2.3 rows={2}/>
+        <StoneCourse x={0} z={-2.35} width={11} depth={.65} height={2.3} rows={2}/>
+        <StoneCourse x={0} z={2.35} width={11} depth={.65} height={2.3} rows={2}/>
         <mesh position={[0,1.5,0]}><boxGeometry args={[10,.25,5]}/><primitive object={basaltLight} attach="material"/></mesh>
       </group>)}
     </group>)}
