@@ -174,7 +174,7 @@ export default function App() {
       <div className="viewer">
         <div className="viewer-head"><div><span className="live-indicator"/> 3D HISTORICAL ENVIRONMENT <small>INTERACTIVE SITE STUDY</small></div><div className="view-tools"><button className={!cinema?'active':''} onClick={()=>setCinema(false)}><Compass size={15}/> Explore</button><button className={cinema?'active':''} onClick={()=>setCinema(true)}><Camera size={15}/> Cinema</button></div></div>
         <div className="canvas-wrap">
-          <Canvas key={resetKey} shadows camera={{position:[34,27,37],fov:38}} dpr={[1,1.7]}>
+          <Canvas key={resetKey} shadows gl={{antialias:true,powerPreference:"high-performance",toneMapping:THREE.ACESFilmicToneMapping}} camera={{position:[38,30,43],fov:38}} dpr={[1,1.6]}>
             <color attach="background" args={[night?'#0a1423':'#182535']}/><fog attach="fog" args={[night?'#0a1423':'#182535',42,105]}/>
             <Site year={era.year} showBuildings={showBuildings} showTrees={showTrees} showGround={showGround} showWater={showWater} night={night} autoRotate={autoRotate}/>
             <Environment preset={night?'night':'sunset'}/>
