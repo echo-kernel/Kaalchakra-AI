@@ -1,0 +1,92 @@
+{
+  "site": "Nalanda Mahavihara, Bihar, India",
+  "model_status": "evidence-informed procedural visualization; not a measured reconstruction",
+  "sources": [
+    {
+      "id": "S1",
+      "publisher": "UNESCO World Heritage Centre",
+      "title": "Archaeological Site of Nalanda Mahavihara at Nalanda, Bihar",
+      "url": "https://whc.unesco.org/en/list/1502",
+      "supports": [
+        "site chronology",
+        "viharas",
+        "stupas",
+        "shrines",
+        "art and archaeological context"
+      ]
+    },
+    {
+      "id": "S2",
+      "publisher": "UNESCO World Heritage Centre",
+      "title": "Nomination dossier: Site Planning and layout",
+      "url": "https://whc.unesco.org/uploads/nominations/1502.pdf",
+      "supports": [
+        "north-south axis",
+        "evolution from stupa-centred grouping to linear alignment",
+        "uncertainty around lost features"
+      ]
+    },
+    {
+      "id": "S3",
+      "publisher": "UNESCO World Heritage Centre",
+      "title": "Nomination dossier: Architecture and Construction",
+      "url": "https://whc.unesco.org/uploads/nominations/1502.pdf",
+      "supports": [
+        "stupa and chaitya typologies",
+        "construction phases"
+      ]
+    },
+    {
+      "id": "S4",
+      "publisher": "Archaeological Survey of India",
+      "title": "Nalanda site overview",
+      "url": "https://asi.nic.in/search?searchText=nalanda",
+      "supports": [
+        "excavated site arrangement",
+        "courtyard monasteries",
+        "cells and verandah"
+      ]
+    },
+    {
+      "id": "S5",
+      "publisher": "ISRO",
+      "title": "Atlas of Cultural Heritage Sites of India: Nalanda",
+      "url": "https://www.isro.gov.in/media_isro/pdf/Publications/book/Atlasfinal28april_2023spread.pdf",
+      "supports": [
+        "site overview",
+        "general monastery layout"
+      ]
+    }
+  ],
+  "scene_claims": [
+    {
+      "claim": "quadrangular courtyard monasteries",
+      "source_ids": [
+        "S2",
+        "S4"
+      ],
+      "status": "documented typology; current geometry is schematic"
+    },
+    {
+      "claim": "north-south organizing axis",
+      "source_ids": [
+        "S2",
+        "S4"
+      ],
+      "status": "documented broad planning feature; current placement is approximate"
+    },
+    {
+      "claim": "stupas and chaityas",
+      "source_ids": [
+        "S1",
+        "S3"
+      ],
+      "status": "documented typologies; current geometry is schematic"
+    },
+    {
+      "claim": "specific restored roofs, upper storeys, exact dimensions and year-specific arrangement",
+      "source_ids": [],
+      "status": "not established; must remain interpretive"
+    }
+  ]
+}
