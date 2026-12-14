@@ -152,7 +152,148 @@ function Site({year,showBuildings,showTrees,showGround,showWater,night,autoRotat
 
 type FortInfo={name:string;district:string;summary:string;feature:string};
 const forts:FortInfo[]=[{name:'Raigad',district:'Raigad · Maharashtra',summary:'Hill-fort capital associated with Chhatrapati Shivaji Maharaj and his coronation. This is an interpretive visual study, not a measured reconstruction.',feature:'Mahadarwaja · royal precinct · elevated plateau'},{name:'Rajgad',district:'Pune · Maharashtra',summary:'Major hill fort associated with Shivaji Maharaj’s state-building period. Multiple fortified ridges are simplified here.',feature:'Padmavati machi · Sanjivani machi · Balekilla'},{name:'Pratapgad',district:'Satara · Maharashtra',summary:'Sahyadri hill fort associated with the 1659 encounter between Shivaji Maharaj and Afzal Khan. Terrain and plan are schematic.',feature:'Upper fort · lower fort · Bhavani temple precinct'},{name:'Sinhagad',district:'Pune · Maharashtra',summary:'Historic Sahyadri hill fort associated with the 1670 campaign led by Tanaji Malusare. This is a schematic landscape study.',feature:'Fortification line · gateways · plateau buildings'}];
-function FortScene({fortIndex,night,autoRotate}:{fortIndex:number;night:boolean;autoRotate:boolean}){const spin=useMemo(()=>new THREE.Group(),[]);const f=forts[fortIndex];useFrame((_,d)=>{if(autoRotate)spin.rotation.y+=d*.015;});return <group><primitive object={spin}><mesh rotation={[-Math.PI/2,0,0]} position={[0,-.5,0]} receiveShadow><planeGeometry args={[130,130]}/><meshStandardMaterial color={night?'#1c2927':'#52694e'}/></mesh><mesh position={[0,1,0]} scale={[1.7,1,1.45]} castShadow><dodecahedronGeometry args={[9,2]}/><meshStandardMaterial color="#655f51" roughness={1}/></mesh><mesh position={[0,4.1,0]} scale={[1.25,.5,1.1]} castShadow><dodecahedronGeometry args={[8,1]}/><meshStandardMaterial color="#77705c" roughness={1}/></mesh><mesh position={[0,6,0]}><cylinderGeometry args={[13,15,1.2,14]}/><meshStandardMaterial color="#82775f"/></mesh>{Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return <group key={i} position={[Math.cos(a)*11.8,6.8,Math.sin(a)*11.8]} rotation={[0,-a,0]}><mesh castShadow><boxGeometry args={[7.3,1.8,.9]}/><meshStandardMaterial color="#77766a"/></mesh>{[-2.6,-1.3,0,1.3,2.6].map((v,j)=><mesh key={j} position={[v,1.08,0]}><boxGeometry args={[.55,.4,1.05]}/><meshStandardMaterial color="#99917c"/></mesh>)}</group>;})}{[-1,1].map(side=><group key={side} position={[side*11.8,6.8,0]}><mesh position={[0,.5,0]}><cylinderGeometry args={[2.2,2.5,2.3,12]}/><meshStandardMaterial color="#77766a"/></mesh><mesh position={[0,1.75,0]}><cylinderGeometry args={[2.2,2.2,.2,12]}/><meshStandardMaterial color="#9a927b"/></mesh></group>)}<group position={[0,6.8,12.3]}><mesh position={[0,1.3,0]}><boxGeometry args={[5.4,3,1.4]}/><meshStandardMaterial color="#777467"/></mesh><mesh position={[0,1,.8]}><boxGeometry args={[1.5,2,.1]}/><meshStandardMaterial color="#302e29"/></mesh></group>{[-5,0,5].map((x,i)=><group key={x} position={[x,6.8,-2+(i%2)*4]}><mesh position={[0,.5,0]}><boxGeometry args={[3.6,.8,3.1]}/><meshStandardMaterial color="#9a8b70"/></mesh><mesh position={[0,1.5,0]}><boxGeometry args={[3,1.2,2.5]}/><meshStandardMaterial color="#9c7957"/></mesh><mesh position={[0,2.3,0]}><coneGeometry args={[2.2,1,4]}/><meshStandardMaterial color="#514b3e"/></mesh></group>)}<mesh position={[-7,6.9,5]}><boxGeometry args={[3.4,.15,2.8]}/><meshStandardMaterial color="#3d7881"/></mesh>{Array.from({length:30},(_,i)=>{const a=i*2.399,r=18+(i%5)*3;return <Tree key={i} x={Math.cos(a)*r} z={Math.sin(a)*r} scale={.65+(i%4)*.12}/>})}<Html position={[0,14,0]} center distanceFactor={20}><div className="world-label">{f.name.toUpperCase()} FORT · SAHYADRI <span>HISTORICAL STUDY</span></div></Html></primitive><ambientLight intensity={night?.3:.8}/><directionalLight position={[16,28,12]} intensity={night?.7:2} castShadow shadow-mapSize={[2048,2048]}/></group>;}
+function RaigadTerrain({night}:{night:boolean}) {
+  const geometry=useMemo(()=>{
+    const n=150, size=118, positions:number[]=[], colors:number[]=[], indices:number[]=[];
+    const smooth=(a:number,b:number,v:number)=>{const t=THREE.MathUtils.clamp((v-a)/(b-a),0,1);return t*t*(3-2*t);};
+    for(let iz=0;iz<=n;iz++) for(let ix=0;ix<=n;ix++){
+      const x=(ix/n-.5)*size, z=(iz/n-.5)*size;
+      const d=Math.sqrt((x/31)**2+(z/24)**2);
+      const mesa=1-smooth(.78,1.17,d);
+      const cliff=smooth(.78,.94,d)*(1-smooth(1.02,1.28,d));
+      const ridge=Math.sin(x*.18+z*.11)*.72+Math.sin(z*.31-x*.07)*.34;
+      const noise=Math.sin(x*1.7+z*.8)*.17+Math.cos(z*1.31-x*.9)*.14;
+      const outer=2.4+Math.max(0,Math.sin(x*.12)*1.4+Math.cos(z*.15)*1.1)+ridge*.65+noise;
+      const y=outer+mesa*(9.6+ridge*.42+noise*.35)-cliff*1.4;
+      positions.push(x,y,z);
+      const h=THREE.MathUtils.clamp((y-1)/12,0,1);
+      const rock=(Math.sin(x*2.2+z*1.3)*.035+Math.cos(z*2.5-x*.7)*.025);
+      const c=new THREE.Color().setRGB(
+        .24+h*.17+rock,
+        .25+h*.15+rock*.7,
+        .20+h*.10+rock*.4
+      );
+      colors.push(c.r,c.g,c.b);
+      if(ix<n&&iz<n){const a=iz*(n+1)+ix,b=a+1,c0=a+n+1,d0=c0+1;indices.push(a,c0,b,b,c0,d0);}
+    }
+    const g=new THREE.BufferGeometry();
+    g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+    g.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+    g.setIndex(indices);g.computeVertexNormals();return g;
+  },[]);
+  return <mesh geometry={geometry} receiveShadow castShadow><meshStandardMaterial vertexColors roughness={1} metalness={0}/></mesh>;
+}
+function FortStone({position,scale,rotation=0,color='#777365'}:{position:[number,number,number];scale:[number,number,number];rotation?:number;color?:string}){
+  return <mesh position={position} scale={scale} rotation={[0,rotation,0]} castShadow receiveShadow><boxGeometry args={[1,1,1]}/><meshStandardMaterial color={color} roughness={.96}/></mesh>;
+}
+function RaigadScene({night,autoRotate}:{night:boolean;autoRotate:boolean}){
+  const spin=useMemo(()=>new THREE.Group(),[]);
+  useFrame((_,d)=>{if(autoRotate)spin.rotation.y+=d*.009;});
+  const wallRuns=useMemo(()=>Array.from({length:34},(_,i)=>{
+    const a=(i/34)*Math.PI*2, b=((i+1)/34)*Math.PI*2;
+    const x1=Math.cos(a)*27,z1=Math.sin(a)*20,x2=Math.cos(b)*27,z2=Math.sin(b)*20;
+    const dx=x2-x1,dz=z2-z1;
+    return {x:(x1+x2)/2,z:(z1+z2)/2,len:Math.sqrt(dx*dx+dz*dz),rot:-Math.atan2(dz,dx)};
+  }),[]);
+  const path=useMemo(()=>{
+    const pts=[
+      new THREE.Vector3(-37,2,-37),new THREE.Vector3(-31,3,-29),
+      new THREE.Vector3(-25,4,-21),new THREE.Vector3(-20,6,-13),
+      new THREE.Vector3(-16,8,-5),new THREE.Vector3(-12,10,5),
+      new THREE.Vector3(-8,11,14),new THREE.Vector3(-4,12,19)
+    ];
+    return new THREE.CatmullRomCurve3(pts);
+  },[]);
+  const stone='#777164', pale='#9b9078', dark='#49483f';
+  return <group>
+    <primitive object={spin}>
+      <RaigadTerrain night={night}/>
+      <mesh rotation={[-Math.PI/2,0,0]} position={[0,1.1,0]}><planeGeometry args={[180,180]}/><meshStandardMaterial color={night?'#172522':'#354b38'} roughness={1}/></mesh>
+      {/* Exposed basalt escarpments and broken ridge outcrops. */}
+      {Array.from({length:18},(_,i)=>{const a=i*2.399,r=34+(i%4)*4;return <mesh key={i} position={[Math.cos(a)*r,4+(i%3),Math.sin(a)*r]} rotation={[.2*Math.sin(a),a,.25*Math.cos(a)]} scale={[4+(i%3)*2,5+(i%4)*2,3+(i%2)*2]} castShadow><dodecahedronGeometry args={[1,1]}/><meshStandardMaterial color={i%2?'#625e50':'#716b59'} roughness={1}/></mesh>;})}
+      {/* Fortified plateau perimeter: broken masonry wall runs, not a perfect circular ring. */}
+      {wallRuns.map((w,i)=><group key={i} position={[w.x,11.7,w.z]} rotation={[0,w.rot,0]}>
+        <FortStone position={[0,1.1,0]} scale={[w.len+.18,2.2,1.25]} color={i%4===0?'#6f6b5d':stone}/>
+        {Array.from({length:Math.max(1,Math.floor(w.len/1.4))},(_,j)=><FortStone key={j} position={[-w.len/2+.55+j*1.4,2.35,0]} scale={[.52,.48,1.35]} color={pale}/>)}
+      </group>)}
+      {/* Long basalt approach path climbing the steep shoulder to the main gate. */}
+      <mesh><tubeGeometry args={[path,100,.48,8,false]}/><meshStandardMaterial color="#9b8a6d" roughness={1}/></mesh>
+      {Array.from({length:12},(_,i)=>{const p=path.getPoint((i+1)/14);return <FortStone key={i} position={[p.x,p.y+.15,p.z]} scale={[2.4,.22,1.7]} rotation={-.45} color="#8b806b"/>;})}
+      {/* Maha Darwaja: defensive double towers, recessed portal, lintel and upper guard level. */}
+      <group position={[-4,11.9,19]}>
+        <FortStone position={[-3,2,0]} scale={[3.2,4.2,3.3]} color={stone}/>
+        <FortStone position={[3,2,0]} scale={[3.2,4.2,3.3]} color={stone}/>
+        <FortStone position={[0,3.8,0]} scale={[4.5,1.1,3.8]} color={pale}/>
+        <FortStone position={[0,1.8,1.68]} scale={[2.3,3.3,.18]} color={dark}/>
+        <FortStone position={[0,3.55,1.8]} scale={[3.1,.38,.45]} color="#a89a7e"/>
+        {[-3.8,-2.6,-1.4,1.4,2.6,3.8].map((x,i)=><FortStone key={i} position={[x,4.35,0]} scale={[.62,.55,1.8]} color={pale}/>)}
+        <FortStone position={[-3,4.8,0]} scale={[3.5,.3,3.7]} color="#59564b"/>
+        <FortStone position={[3,4.8,0]} scale={[3.5,.3,3.7]} color="#59564b"/>
+      </group>
+      {/* Rajsadar / public audience court, throne platform faces the Nagarkhana entrance. */}
+      <group position={[7,12.05,3]}>
+        <FortStone position={[0,.22,0]} scale={[17,.44,11]} color="#8d806a"/>
+        <FortStone position={[0,.55,-3.6]} scale={[8,.24,2.5]} color="#b09b78"/>
+        <FortStone position={[0,1.05,-3.6]} scale={[3.2,.8,1.8]} color="#c0a77e"/>
+        <FortStone position={[0,1.65,-3.6]} scale={[2.2,.28,1.5]} color="#d0b98c"/>
+        {/* low colonnade and the Nagarkhana gateway at the audience-court axis */}
+        {[-6,-3,0,3,6].map((x,i)=><group key={i} position={[x,.6,4.1]}>
+          <mesh position={[0,1.35,0]} castShadow><cylinderGeometry args={[.22,.3,2.7,8]}/><meshStandardMaterial color={pale} roughness={1}/></mesh>
+          <FortStone position={[0,2.78,0]} scale={[.9,.22,.9]} color="#b8a27f"/>
+        </group>)}
+        <FortStone position={[0,2.4,7]} scale={[8,4.8,1.2]} color="#706a5a"/>
+        <FortStone position={[0,1.65,7.65]} scale={[2.1,3.2,.15]} color="#39372f"/>
+        <FortStone position={[0,4.9,7]} scale={[9,.45,1.7]} color="#a39578"/>
+      </group>
+      {/* Bazaar: two parallel rows of narrow shop foundations and thresholds. */}
+      {Array.from({length:11},(_,i)=><group key={i} position={[-12+i*2.45,12.0,-8]}>
+        <FortStone position={[0,.28,0]} scale={[2.05,.56,5.2]} color="#8f826a"/>
+        <FortStone position={[0,1.05,-1.7]} scale={[1.8,1.1,1.3]} color="#a08c6c"/>
+        <FortStone position={[0,1.05,1.7]} scale={[1.8,1.1,1.3]} color="#a08c6c"/>
+      </group>)}
+      {/* Royal residence and administrative wada foundations: courtyards, plinths and surviving wall stubs. */}
+      {[-1,1].map((side,i)=><group key={i} position={[side*13,12.1,4]}>
+        <FortStone position={[0,.35,0]} scale={[8,.7,7]} color="#91816a"/>
+        <FortStone position={[0,.85,0]} scale={[6.7,.25,5.7]} color="#b09b7c"/>
+        {[-2.7,2.7].map(x=><FortStone key={x} position={[x,1.5,-2.2]} scale={[.5,1.2,.5]} color="#776d5a"/>)}
+        <FortStone position={[0,1.45,2.2]} scale={[4.8,1.2,.5]} color="#88775e"/>
+      </group>)}
+      {/* Jagdishwar temple and Shivaji Maharaj Samadhi precinct. */}
+      <group position={[17,12.1,-12]}>
+        <FortStone position={[0,.3,0]} scale={[10,.6,9]} color="#8c806b"/>
+        <FortStone position={[0,1.15,0]} scale={[5.8,1.7,5.8]} color="#8a806c"/>
+        <FortStone position={[0,2.2,0]} scale={[6.4,.28,6.4]} color="#b3a184"/>
+        <mesh position={[0,3.2,0]} castShadow><coneGeometry args={[3.1,2.1,8]}/><meshStandardMaterial color="#776b58" roughness={1}/></mesh>
+        <FortStone position={[0,4.3,0]} scale={[.8,.4,.8]} color="#c2ad87"/>
+        <FortStone position={[-8,.5,0]} scale={[4,.8,4]} color="#8d806b"/>
+        <FortStone position={[-8,1.05,0]} scale={[2.1,.3,2.1]} color="#c0ab85"/>
+      </group>
+      {/* Gangasagar and secondary cisterns: stone retaining walls with visible water surface. */}
+      {[[ -17,-17,7,5],[-8,-18,4.5,3.5],[21,5,4,3]] .map(([x,z,w,h],i)=><group key={i} position={[x,11.95,z]}>
+        <FortStone position={[0,.3,0]} scale={[w,.6,h]} color="#817b68"/>
+        <mesh position={[0,.64,0]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[w-.5,h-.5]}/><meshStandardMaterial color={night?'#244b5a':'#477d83'} roughness={.25} metalness:.12/></mesh>
+      </group>)}
+      {/* Hirkani bastion projects over the dramatic western escarpment. */}
+      <group position={[-27,9,-1]}>
+        <mesh position={[0,.6,0]} castShadow><cylinderGeometry args={[3.4,4.3,2.4,10]}/><meshStandardMaterial color="#716d60" roughness={1}/></mesh>
+        <FortStone position={[0,2.05,0]} scale={[6,.35,6]} color="#a2967a"/>
+        {Array.from({length:10},(_,i)=>{const a=i*Math.PI/5;return <FortStone key={i} position={[Math.cos(a)*3,2.45,Math.sin(a)*3]} scale={[.7,.65,.8]} color={pale}/>;})}
+      </group>
+      {/* Water cistern mouths and small vegetation on the lower slopes. */}
+      {Array.from({length:48},(_,i)=>{const a=i*2.399,r=35+(i%5)*3;return <group key={i} position={[Math.cos(a)*r,2.8,Math.sin(a)*r]}><mesh position={[0,.55,0]} castShadow><cylinderGeometry args={[.12,.2,1.1,7]}/><meshStandardMaterial color="#514333"/></mesh><mesh position={[0,1.55,0]} scale={[.8,1.1,.8]} castShadow><icosahedronGeometry args={[1,1]}/><meshStandardMaterial color={i%2?'#405d43':'#506c48'} roughness={1}/></mesh></group>;})}
+      <Html position={[0,22,0]} center distanceFactor={26}><div className="world-label">RAIGAD · CAPITAL OF SWARAJYA <span>RESEARCH-LED RECONSTRUCTION STUDY</span></div></Html>
+    </primitive>
+    <ambientLight intensity={night?.25:.68}/>
+    <directionalLight position={[-28,42,22]} intensity={night?.8:2.35} castShadow shadow-mapSize={[2048,2048]}/>
+    <hemisphereLight args={['#b9c9d5',night?'#111a1c':'#394333',night?.35:.48]}/>
+    <pointLight position={[0,20,0]} intensity={night?12:1.2} color={night?'#e3bd83':'#ffd7a2'} distance={65}/>
+  </group>;
+}
+function FortScene({fortIndex,night,autoRotate}:{fortIndex:number;night:boolean;autoRotate:boolean}){
+  if(fortIndex===0)return <RaigadScene night={night} autoRotate={autoRotate}/>;
+  const spin=useMemo(()=>new THREE.Group(),[]);const f=forts[fortIndex];useFrame((_,d)=>{if(autoRotate)spin.rotation.y+=d*.015;});
+  return <group><primitive object={spin}><mesh rotation={[-Math.PI/2,0,0]} position={[0,-.5,0]} receiveShadow><planeGeometry args={[130,130]}/><meshStandardMaterial color={night?'#1c2927':'#52694e'}/></mesh><mesh position={[0,1,0]} scale={[1.7,1,1.45]} castShadow><dodecahedronGeometry args={[9,2]}/><meshStandardMaterial color="#655f51" roughness={1}/></mesh><mesh position={[0,4.1,0]} scale={[1.25,.5,1.1]} castShadow><dodecahedronGeometry args={[8,1]}/><meshStandardMaterial color="#77705c" roughness={1}/></mesh><mesh position={[0,6,0]}><cylinderGeometry args={[13,15,1.2,14]}/><meshStandardMaterial color="#82775f"/></mesh>{Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return <group key={i} position={[Math.cos(a)*11.8,6.8,Math.sin(a)*11.8]} rotation={[0,-a,0]}><mesh castShadow><boxGeometry args={[7.3,1.8,.9]}/><meshStandardMaterial color="#77766a"/></mesh>{[-2.6,-1.3,0,1.3,2.6].map((v,j)=><mesh key={j} position={[v,1.08,0]}><boxGeometry args={[.55,.4,1.05]}/><meshStandardMaterial color="#99917c"/></mesh>)}</group>;})}{[-1,1].map(side=><group key={side} position={[side*11.8,6.8,0]}><mesh position={[0,.5,0]}><cylinderGeometry args={[2.2,2.5,2.3,12]}/><meshStandardMaterial color="#77766a"/></mesh><mesh position={[0,1.75,0]}><cylinderGeometry args={[2.2,2.2,.2,12]}/><meshStandardMaterial color="#9a927b"/></mesh></group>)}<group position={[0,6.8,12.3]}><mesh position={[0,1.3,0]}><boxGeometry args={[5.4,3,1.4]}/><meshStandardMaterial color="#777467"/></mesh><mesh position={[0,1,.8]}><boxGeometry args={[1.5,2,.1]}/><meshStandardMaterial color="#302e29"/></mesh></group>{[-5,0,5].map((x,i)=><group key={x} position={[x,6.8,-2+(i%2)*4]}><mesh position={[0,.5,0]}><boxGeometry args={[3.6,.8,3.1]}/><meshStandardMaterial color="#9a8b70"/></mesh><mesh position={[0,1.5,0]}><boxGeometry args={[3,1.2,2.5]}/><meshStandardMaterial color="#9c7957"/></mesh><mesh position={[0,2.3,0]}><coneGeometry args={[2.2,1,4]}/><meshStandardMaterial color="#514b3e"/></mesh></group>)}<mesh position={[-7,6.9,5]}><boxGeometry args={[3.4,.15,2.8]}/><meshStandardMaterial color="#3d7881"/></mesh>{Array.from({length:30},(_,i)=>{const a=i*2.399,r=18+(i%5)*3;return <Tree key={i} x={Math.cos(a)*r} z={Math.sin(a)*r} scale={.65+(i%4)*.12}/>})}<Html position={[0,14,0]} center distanceFactor={20}><div className="world-label">{f.name.toUpperCase()} FORT · SAHYADRI <span>HISTORICAL STUDY</span></div></Html></primitive><ambientLight intensity={night?.3:.8}/><directionalLight position={[16,28,12]} intensity={night?.7:2} castShadow shadow-mapSize={[2048,2048]}/></group>;
+}
 export default function App() {
   const [eraIndex,setEraIndex]=useState(1);
   const [fortMode,setFortMode]=useState(false);
@@ -174,7 +315,7 @@ export default function App() {
       <div className="top-actions"><span className="status-dot"/> DEVELOPMENT BUILD <span className="region">INDIA PILOT</span></div>
     </header>
     <section className="hero">
-      <div><div className="eyebrow"><Activity size={14}/> AN INTERACTIVE AI TIME MACHINE</div><h1>Walk through<br/><em>lost worlds.</em></h1><p>{fortMode?'Explore the Sahyadri hill forts associated with Chhatrapati Shivaji Maharaj. Inspect ramparts, gateways, plateau buildings and rugged terrain.':'Explore an evidence-informed Nalanda site study. Orbit the environment, inspect architectural layers and move through broad historical periods.'}</p></div>
+      <div><div className="eyebrow"><Activity size={14}/> AN INTERACTIVE AI TIME MACHINE</div><h1>Walk through<br/><em>lost worlds.</em></h1><p>{fortMode?'Explore the Sahyadri hill forts associated with Chhatrapati Shivaji Maharaj. Begin with Raigad: a rugged basalt plateau, defensive approach, gateways, royal precincts, cisterns and cliff bastions.':'Explore an evidence-informed Nalanda site study. Orbit the environment, inspect architectural layers and move through broad historical periods.'}</p></div>
       <div className="hero-meta"><div><small>ACTIVE EXPERIENCE</small><strong><MapPin size={15}/> {fortMode?fort.name+' Fort · '+fort.district:'Nalanda, Bihar · India'}</strong></div><div><small>TIME PERIOD</small><strong><Clock3 size={15}/> {era.year} CE · approximate</strong></div></div>
     </section>
     <nav className="site-selector"><span>HISTORICAL WORLDS</span><button className={!fortMode?'chosen':''} onClick={()=>setFortMode(false)}>Nalanda</button><button className={fortMode?'chosen':''} onClick={()=>setFortMode(true)}>Shivaji Maharaj’s Forts</button>{fortMode&&<select aria-label="Choose fort" value={fortIndex} onChange={e=>setFortIndex(Number(e.target.value))}>{forts.map((f,i)=><option key={f.name} value={i}>{f.name} Fort</option>)}</select>}</nav>
@@ -182,7 +323,7 @@ export default function App() {
       <div className="viewer">
         <div className="viewer-head"><div><span className="live-indicator"/> 3D HISTORICAL ENVIRONMENT <small>INTERACTIVE SITE STUDY</small></div><div className="view-tools"><button className={!cinema?'active':''} onClick={()=>setCinema(false)}><Compass size={15}/> Explore</button><button className={cinema?'active':''} onClick={()=>setCinema(true)}><Camera size={15}/> Cinema</button></div></div>
         <div className="canvas-wrap">
-          <Canvas key={resetKey} shadows gl={{antialias:true,powerPreference:"high-performance",toneMapping:THREE.ACESFilmicToneMapping}} camera={{position:[38,30,43],fov:38}} dpr={[1,1.6]}>
+          <Canvas key={resetKey} shadows gl={{antialias:true,powerPreference:"high-performance",toneMapping:THREE.ACESFilmicToneMapping}} camera={{position:fortMode&&fortIndex===0?[62,48,70]:[38,30,43],fov:fortMode&&fortIndex===0?42:38}} dpr={[1,1.6]}>
             <color attach="background" args={[night?'#0a1423':'#182535']}/><fog attach="fog" args={[night?'#0a1423':'#182535',42,105]}/>
             {fortMode?<FortScene fortIndex={fortIndex} night={night} autoRotate={autoRotate}/>:<Site year={era.year} showBuildings={showBuildings} showTrees={showTrees} showGround={showGround} showWater={showWater} night={night} autoRotate={autoRotate}/>}
             <Environment preset={night?'night':'sunset'}/>
@@ -202,9 +343,9 @@ export default function App() {
         <div className="layer-list">{layers.map(layer=><button key={layer.name} onClick={()=>layer.set(!layer.value)}><span>{layer.value?<Eye size={14}/>:<EyeOff size={14}/>} {layer.name}</span><i className={layer.value?'switch on':'switch'}/></button>)}</div>
         <div className="divider"/>
         <div className="panel-title">HISTORICAL INTEGRITY</div>
-        <div className="confidence"><BookOpen size={16}/><div><b>{fortMode?'Evidence-informed fort study':era.status}</b><small>{fortMode?'Known fort features are represented schematically; exact topography and building placement require measured survey data.':'Documented site typologies; interpretive placement and elevations.'}</small></div></div>
+        <div className="confidence"><BookOpen size={16}/><div><b>{fortMode?'Evidence-informed fort study':era.status}</b><small>{fortMode?'Raigad’s named monuments and excavated structure types are documented; this terrain and their relative placement are interpretive pending georeferenced survey plans.':'Documented site typologies; interpretive placement and elevations.'}</small></div></div>
         <p className="description">{fortMode?fort.summary:era.summary}</p>
-        <div className="source-note"><b>{fortMode?'Research basis · Maharashtra fort heritage':'Research basis · UNESCO / ASI'}</b><span>{fortMode?'Fort names and broad historical associations are documented; this 3D layout is an interpretive concept, not a surveyed fort plan.':'Quadrangular viharas, central courtyards, axial site planning, stupas and chaityas are documented. Lost structures and exact phase-by-phase placement are not invented as facts.'}</span></div>
+        <div className="source-note"><b>{fortMode?'Research basis · Maharashtra fort heritage':'Research basis · UNESCO / ASI'}</b><span>{fortMode?'ASI records the Mahadarwaja, Simhasana, Nagarkhana, Jagdishwar temple, Bazarpet, Hathi tank walls, Palki and Meena gateways, Samadhi area and Ashtapradhan Wada. The model is not georeferenced and does not claim exact dimensions.':'Quadrangular viharas, central courtyards, axial site planning, stupas and chaityas are documented. Lost structures and exact phase-by-phase placement are not invented as facts.'}</span></div>
         <button className="primary-btn" onClick={()=>setCinema(!cinema)}><Play size={15} fill="currentColor"/> {cinema?'Return to exploration':'Prepare cinema view'}</button>
         <div className="small-note"><Volume2 size={12}/> Narration, camera-path recording and MP4 export are not active yet.</div>
       </aside>
