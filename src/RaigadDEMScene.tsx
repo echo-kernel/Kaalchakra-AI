@@ -13,8 +13,23 @@ async function loadRaigadDem():Promise<Dem>{
   const url=`${import.meta.env.BASE_URL}data/raigad-terrarium.b64`;
   const response=await fetch(url);
   if(!response.ok) throw new Error(`Elevation data request failed: ${response.status}`);
-  const encoded=(await response.text()).trim();
-  const binary=atob(encoded);
+  const source=await response.text();
+  // The checked-in asset starts with attribution comments and wraps Base64
+  // across lines. atob accepts whitespace, but not the comment text.
+  const encoded=source
+    .split(/\\r?\\n/)
+    .filter(line=>line.trim() && !line.trim().startsWith('//'))
+    .join('')
+    .replace(/\\s/g,'');
+  if(!encoded || !/^[A-Za-z0-9+/]*={0,2}$/.test(encoded) || encoded.length%4!==0){
+    throw new Error('Elevation image data is malformed (invalid Base64 payload)');
+  }
+  let binary:string;
+  try { binary=atob(encoded); }
+  catch { throw new Error('Elevation image data is not valid Base64'); }
+  if(binary.length<8 || binary.charCodeAt(0)!==0x89 || binary.slice(1,4)!=='PNG'){
+    throw new Error('Elevation image data is not a valid PNG');
+  }
   const bytes=new Uint8Array(binary.length);
   for(let i=0;i<binary.length;i++) bytes[i]=binary.charCodeAt(i);
   const bitmap=await createImageBitmap(new Blob([bytes],{type:'image/png'}),{colorSpaceConversion:'none',premultiplyAlpha:'none'});
