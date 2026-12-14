@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { Html } from '@react-three/drei';
+import RaigadLandmarks from './RaigadLandmarks';
 
 type Dem = {
   size:number; mpp:number; elevations:Float32Array; min:number; max:number;
@@ -128,6 +129,15 @@ export default function RaigadDEMScene({night,autoRotate}:{night:boolean;autoRot
   useEffect(()=>()=>{imagery?.dispose();},[imagery]);
   useFrame((_,delta)=>{if(autoRotate&&spin.current)spin.current.rotation.y+=delta*.003;});
   const terrain=useMemo(()=>dem?buildTerrain(dem):null,[dem]);
+  const groundHeight=useMemo(()=>dem?(x:number,z:number)=>{
+    const px=THREE.MathUtils.clamp(dem.summitX+x/dem.mpp,0,dem.size-1.001);
+    const py=THREE.MathUtils.clamp(dem.summitY+z/dem.mpp,0,dem.size-1.001);
+    const x0=Math.floor(px),y0=Math.floor(py),tx=px-x0,ty=py-y0;
+    const at=(ix:number,iy:number)=>dem.elevations[iy*dem.size+ix];
+    const a=THREE.MathUtils.lerp(at(x0,y0),at(x0+1,y0),tx);
+    const b=THREE.MathUtils.lerp(at(x0,y0+1),at(x0+1,y0+1),tx);
+    return THREE.MathUtils.lerp(a,b,ty)-dem.min;
+  }:()=>0,[dem]);
   if(error)return <Html center><div style={{color:'#fff',background:'#251b18',padding:16,borderRadius:8}}>Raigad elevation data could not load. {error}</div></Html>;
   if(!dem||!terrain)return <Html center><div style={{color:'#e9d1a6',background:'#111c2b',padding:14,borderRadius:8}}>Loading Raigad elevation surface…</div></Html>;
   return <group ref={spin}>
