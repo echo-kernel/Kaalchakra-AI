@@ -17,10 +17,10 @@ async function loadRaigadDem():Promise<Dem>{
   // The checked-in asset starts with attribution comments and wraps Base64
   // across lines. atob accepts whitespace, but not the comment text.
   const encoded=source
-    .split(/\\r?\\n/)
+    .split(/\r?\n/)
     .filter(line=>line.trim() && !line.trim().startsWith('//'))
     .join('')
-    .replace(/\\s/g,'');
+    .replace(/\s/g,'');
   if(!encoded || !/^[A-Za-z0-9+/]*={0,2}$/.test(encoded) || encoded.length%4!==0){
     throw new Error('Elevation image data is malformed (invalid Base64 payload)');
   }
