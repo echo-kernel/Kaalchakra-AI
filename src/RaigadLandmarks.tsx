@@ -91,7 +91,7 @@ function Bazaar(){
   </group>;
 }
 function Jagdishwar(){
-  return <group>
+  return <group rotation={[0,-Math.PI/2,0]}>
     <mesh position={[0,.35,0]}><boxGeometry args={[24,.7,18]}/><primitive object={basalt} attach="material"/></mesh>
     <mesh position={[0,.8,0]}><boxGeometry args={[19,.2,14]}/><primitive object={warmStone} attach="material"/></mesh>
     {/* Mandapa at front, compact sanctum behind; east-facing entrance. */}
