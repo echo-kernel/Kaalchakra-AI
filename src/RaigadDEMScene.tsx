@@ -139,7 +139,7 @@ function buildTerrain(dem:Dem){
   return geometry;
 }
 
-export default function RaigadDEMScene({night,autoRotate}:{night:boolean;autoRotate:boolean}){
+export default function RaigadDEMScene({night,autoRotate,satelliteEnabled}:{night:boolean;autoRotate:boolean;satelliteEnabled:boolean}){
   const [dem,setDem]=useState<Dem|null>(null);
   const [imagery,setImagery]=useState<THREE.CanvasTexture|null>(null);
   const [error,setError]=useState('');
@@ -151,11 +151,16 @@ export default function RaigadDEMScene({night,autoRotate}:{night:boolean;autoRot
     return()=>{active=false};
   },[]);
   useEffect(()=>{
-    if(!dem)return;
+    if(!dem || !satelliteEnabled){
+      setImagery(current=>{current?.dispose();return null;});
+      setImageryError('');
+      return;
+    }
     let active=true;
+    setImageryError('');
     loadSatelliteTexture(dem).then(t=>{if(active)setImagery(t);else t.dispose();}).catch(e=>{if(active)setImageryError(String(e))});
     return()=>{active=false;};
-  },[dem]);
+  },[dem,satelliteEnabled]);
   useEffect(()=>()=>{imagery?.dispose();},[imagery]);
   useFrame((_,delta)=>{if(autoRotate&&spin.current)spin.current.rotation.y+=delta*.003;});
   const terrain=useMemo(()=>dem?buildTerrain(dem):null,[dem]);
@@ -183,7 +188,7 @@ export default function RaigadDEMScene({night,autoRotate}:{night:boolean;autoRot
     </Html>
     <Html position={[-1250,(dem.max-dem.min)*dem.verticalScale+20,900]} center distanceFactor={1050}>
       <div style={{color:'#f4ead8',background:'#101a25cc',border:'1px solid #ffffff44',padding:'5px 8px',borderRadius:4,fontSize:9,letterSpacing:'.06em',whiteSpace:'nowrap'}}>
-        {imagery?'SATELLITE IMAGERY LOADED':imageryError?'SATELLITE FALLBACK · ELEVATION ONLY':'LOADING SATELLITE IMAGERY…'}
+        {imagery?'SATELLITE IMAGERY LOADED':imageryError?'SATELLITE UNAVAILABLE · ELEVATION ONLY':satelliteEnabled?'LOADING SATELLITE IMAGERY…':'SATELLITE OFF · DATA SAVED'}
       </div>
     </Html>
   </group>;
